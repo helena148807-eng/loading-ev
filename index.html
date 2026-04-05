@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Escuadrón Vindsvept | Loading Screen</title>
+  <meta name="description" content="Loading screen para el servidor de Garry's Mod Escuadrón Vindsvept" />
+  <style>
+    :root {
+      --red: #ff3b3b;
+      --red-soft: rgba(255, 59, 59, 0.35);
+      --text: #f4f4f4;
+      --muted: rgba(255,255,255,0.72);
+      --panel: rgba(8, 8, 14, 0.58);
+      --panel-border: rgba(255,255,255,0.14);
+      --shadow: 0 20px 70px rgba(0,0,0,.45);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background: #000;
+    }
+
+    body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    background:
+    linear-gradient(135deg, rgba(0,0,0,.72), rgba(0,0,0,.18) 38%, rgba(0,0,0,.72)),
+    radial-gradient(circle at center, rgba(255,80,80,.18), transparent 45%);
+    animation: bgPulse 14s ease-in-out infinite alternate;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+	  z-index: 2;
+      background:
+        radial-gradient(circle at center, rgba(255,255,255,.10), transparent 8%),
+        linear-gradient(180deg, rgba(255,20,20,.08), rgba(0,0,0,.15) 32%, rgba(0,0,0,.68));
+      mix-blend-mode: screen;
+      pointer-events: none;
+    }
+
+    .noise,
+    .vignette,
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+	  z-index: 3;
+    }
+
+    .vignette {
+      background: radial-gradient(circle, transparent 45%, rgba(0,0,0,.52) 100%);
+    }
+
+    .scanlines {
+      opacity: .12;
+      background: repeating-linear-gradient(
+        180deg,
+        rgba(255,255,255,0.05) 0px,
+        rgba(255,255,255,0.05) 1px,
+        transparent 2px,
+        transparent 4px
+      );
+    }
+
+    .noise {
+      opacity: .05;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(255,255,255,.6) 0 1px, transparent 1.5px),
+        radial-gradient(circle at 70% 30%, rgba(255,255,255,.5) 0 1px, transparent 1.5px),
+        radial-gradient(circle at 40% 80%, rgba(255,255,255,.4) 0 1px, transparent 1.5px),
+        radial-gradient(circle at 90% 65%, rgba(255,255,255,.4) 0 1px, transparent 1.5px);
+      background-size: 200px 200px;
+      animation: drift 18s linear infinite;
+    }
+
+    .layout {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      align-items: center;
+      gap: 2.5rem;
+      padding: 4.2rem 4.8rem;
+    }
+
+    .brand {
+      max-width: 800px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: .65rem;
+      padding: .65rem 1rem;
+      margin-bottom: 1.3rem;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.32);
+      border-radius: 999px;
+      font-size: .85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .18em;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: .6rem;
+      height: .6rem;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 16px var(--red);
+      animation: pulse 1.8s infinite;
+    }
+
+    .logo-wrap {
+      width: min(650px, 92vw);
+      filter: drop-shadow(0 18px 40px rgba(0,0,0,.50)) drop-shadow(0 0 22px rgba(255,80,80,.18));
+      animation: floaty 6.5s ease-in-out infinite;
+    }
+
+    .logo-wrap img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+	
+    .bg-image {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+    opacity: 1;
+    transform: scale(1.04);
+    pointer-events: none;
+    }
+
+    .subtitle {
+      margin: 1rem 0 0;
+      font-size: clamp(1rem, 1.6vw, 1.2rem);
+      color: var(--muted);
+      max-width: 680px;
+      line-height: 1.65;
+      text-shadow: 0 3px 12px rgba(0,0,0,.4);
+    }
+
+    .panel {
+      justify-self: end;
+      width: min(520px, 100%);
+      padding: 2rem;
+      border-radius: 28px;
+      background: linear-gradient(180deg, rgba(10,10,18,.45), rgba(10,10,18,.25));
+      border: 1px solid var(--panel-border);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .panel h1 {
+      margin: 0 0 1rem;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      line-height: 1.05;
+      letter-spacing: -.03em;
+    }
+
+    .panel h1 span {
+      display: block;
+      color: var(--red);
+      text-shadow: 0 0 24px rgba(255,59,59,.35);
+    }
+
+    .status-card {
+      margin-top: 1.6rem;
+      padding: 1.2rem 1.15rem;
+      border-radius: 20px;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.08);
+    }
+
+    .label-row,
+    .link-row,
+    .music-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .label-row {
+      margin-bottom: .8rem;
+      font-weight: 700;
+      font-size: .95rem;
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: .92rem;
+      line-height: 1.55;
+    }
+
+    .progress {
+      position: relative;
+      width: 100%;
+      height: 14px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.12);
+    }
+
+    .progress span {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 35%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, rgba(255,59,59,.22), rgba(255,59,59,1), rgba(255,202,202,.95));
+      box-shadow: 0 0 24px rgba(255,59,59,.5);
+      animation: loadingBar 3.3s ease-in-out infinite;
+    }
+
+    .link-box {
+      margin-top: 1rem;
+      padding: 1rem 1.1rem;
+      border-radius: 18px;
+      background: rgba(255,255,255,.035);
+      border: 1px solid rgba(255,255,255,.08);
+    }
+
+    .discord-link {
+      color: #fff;
+      text-decoration: none;
+      font-weight: 800;
+      letter-spacing: .01em;
+      word-break: break-word;
+    }
+
+    .discord-link:hover { color: #ffd2d2; }
+
+    .music-btn {
+      appearance: none;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      padding: .85rem 1rem;
+      border-radius: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease;
+    }
+
+    .music-btn:hover {
+      transform: translateY(-1px);
+      background: rgba(255,255,255,.09);
+      border-color: rgba(255,255,255,.22);
+    }
+
+    .tips {
+      margin-top: 1.2rem;
+      display: grid;
+      gap: .85rem;
+    }
+
+    .tip {
+      padding: .95rem 1rem;
+      border-radius: 16px;
+      background: rgba(255,255,255,.03);
+      border: 1px solid rgba(255,255,255,.06);
+      font-size: .94rem;
+      color: var(--muted);
+    }
+
+    .tip strong { color: #fff; }
+
+    .footer-note {
+      margin-top: 1.4rem;
+      font-size: .82rem;
+      color: rgba(255,255,255,.52);
+    }
+
+    @keyframes bgPulse {
+      from { transform: scale(1.04) translate3d(0,0,0); }
+      to { transform: scale(1.09) translate3d(-1.2%, -1.2%, 0); }
+    }
+
+    @keyframes floaty {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: .65; }
+    }
+
+    @keyframes loadingBar {
+      0%   { width: 16%; left: -18%; }
+      50%  { width: 40%; left: 32%; }
+      100% { width: 20%; left: 104%; }
+    }
+
+    @keyframes drift {
+      from { transform: translate3d(0,0,0); }
+      to { transform: translate3d(-40px,-30px,0); }
+    }
+
+    @media (max-width: 1100px) {
+      .layout {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        padding: 2.25rem 1.25rem 2rem;
+        gap: 1.5rem;
+        text-align: center;
+      }
+
+      .panel {
+        justify-self: center;
+      }
+
+      .brand {
+        display: grid;
+        justify-items: center;
+      }
+
+      .subtitle { max-width: 90vw; }
+    }
+
+    @media (max-width: 640px) {
+      .panel { padding: 1.25rem; border-radius: 22px; }
+      .status-card, .link-box { padding: .95rem; }
+      .logo-wrap { width: min(500px, 92vw); }
+      .link-row, .music-row { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <img src="assets/background.png" alt="" class="bg-image">
+  <div class="noise"></div>
+  <div class="scanlines"></div>
+  <div class="vignette"></div>
+
+  <audio id="bgMusic" autoplay loop preload="auto">
+    <source src="https://files.catbox.moe/wbzr1d.ogg" type="audio/ogg" />
+  </audio>
+
+  <main class="layout">
+    <section class="brand">
+      <div class="eyebrow">SWTOR | MMO-RPG | Roleplay</div>
+      <div class="logo-wrap">
+        <img src="assets/logo.png" alt="Logo de Escuadrón Vindsvept" />
+      </div>
+      <p class="subtitle">
+        Bienvenido al servidor de GMOD de <strong>Escuadrón Vindsvept</strong>. Prepárate para
+        una guerra interminable entre la Orden Jedi y el Imperio Sith.
+      </p>
+    </section>
+
+    <aside class="panel">
+      <h1>
+        Preparando
+        <span>tu despliegue</span>
+      </h1>
+      <div class="small">
+        Mantente listo. El servidor está cargando contenido, recursos y ambientación antes de entrar en partida.
+      </div>
+
+      <div class="status-card">
+        <div class="label-row">
+          <span>Estado de carga</span>
+          <span id="statusText">Inicializando sistemas...</span>
+        </div>
+        <div class="progress" aria-hidden="true">
+          <span></span>
+        </div>
+      </div>
+
+      <div class="link-box">
+        <div class="link-row">
+          <div>
+            <div class="label-row" style="margin:0 0 .25rem 0; display:block;">Discord oficial</div>
+            <div class="small">Únete a la comunidad del servidor.</div>
+          </div>
+          <a class="discord-link" href="https://discord.gg/escuadronvindsvept" target="_blank" rel="noopener noreferrer">
+            discord.gg/escuadronvindsvept
+          </a>
+        </div>
+      </div>
+
+      <div class="link-box">
+        <div class="music-row">
+          <div>
+            <div class="label-row" style="margin:0 0 .25rem 0; display:block;">Música de fondo</div>
+            <div class="small" id="audioState">Across The Stars.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tips">
+        <div class="tip"><strong>Consejo:</strong> No tabules hasta que todo el contenido del servidor haya cargado por completo.</div>
+        <div class="tip"><strong>¿Qué bando escogerás?</strong> ¿El lado luminoso de la Orden Jedi, o el lado oscuro del Imperio Sith?</div>
+      </div>
+
+      <div class="footer-note">Escuadrón Vindsvept | SWTOR.</div>
+    </aside>
+  </main>
+
+  <script>
+    const audio = document.getElementById('bgMusic');
+    const audioState = document.getElementById('audioState');
+    const statusText = document.getElementById('statusText');
+
+    const statuses = [
+      'Inicializando sistemas...',
+      'Sincronizando recursos...',
+      'Verificando contenidos...',
+      'Ajustando frecuencia táctica...',
+      'Preparando inserción al servidor...'
+    ];
+
+    let statusIndex = 0;
+    setInterval(() => {
+      statusIndex = (statusIndex + 1) % statuses.length;
+      statusText.textContent = statuses[statusIndex];
+    }, 2400);
+
+    function attemptPlay() {
+    if (!audio) return;
+
+    audio.volume = 0.18;
+    audio.muted = false;
+
+    audio.play().then(() => {
+    audioState.textContent = 'Across The Stars.';
+    }).catch(() => {
+    audioState.textContent = 'Cargando música...';
+    });
+    }
+
+    attemptPlay();
+	
+   // Reintento constante
+   setInterval(() => {
+   audio.muted = false;
+   audio.play().catch(() => {});
+   }, 1500);
+
+    document.addEventListener('click', () => {
+    if (audio.paused || audio.muted) {
+    audio.muted = false;
+    attemptPlay();
+    }
+    }, { once: true });
+
+  </script>
+</body>
+</html>
